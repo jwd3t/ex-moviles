@@ -17,6 +17,7 @@ Colección de 4 proyectos Flutter listos para adaptar (`http` + `fakestoreapi.co
 - `guia_examen_final_ios.md` — Guía completa **iOS nativo (SwiftUI + MVVM + SQLite3 + URLSession)**.
 - `plantilla_netstore_flutter.md` — Explicación detallada de cada archivo y cómo modificarlo (`[MODIFICAR]`).
 - `Dtabase IOS.txt` — `DatabaseManager` oficial de clase (`SQLite3` en Swift).
+- `extras_rapidos.md` — Buscador, filtro por categoría, favoritos locales (`sqflite`) y login (`http.post` + `shared_preferences`), listos para copiar solo si los piden.
 
 ## Cómo usar en Mac + iOS Simulator
 
