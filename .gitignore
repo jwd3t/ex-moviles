@@ -1,0 +1,19 @@
+# Videos locales (no subir)
+*.mp4
+*.MP4
+*.mov
+*.MOV
+
+# Flutter / Dart build artifacts
+**/build/
+**/.dart_tool/
+**/.packages
+**/pubspec.lock.bak
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

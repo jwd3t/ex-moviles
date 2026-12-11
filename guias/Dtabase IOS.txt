@@ -1,0 +1,223 @@
+import SQLite3
+//para trabajar con los tipos de datos
+import Foundation
+
+class DatabaseManager {
+    
+    //instancia singleton
+    static let shared = DatabaseManager()
+    
+    //variable de conexion SQLIte
+    var db: OpaquePointer?
+    
+    //contructor
+    private init(){
+        openDatabase()
+        createTable()
+    }
+    
+    //metodo para obtener la ruta de la bd
+    func getDatabasePath()->String{
+        let documentDirectory=try! FileManager.default.url(
+            for:.documentDirectory,
+            in:.userDomainMask,
+            appropriateFor:nil,
+            create:false
+        )
+        return documentDirectory
+            .appendingPathComponent("db.sqlite")
+            .path
+    }
+    
+    func openDatabase(){
+        let path=getDatabasePath()
+        
+        if sqlite3_open(path,&db)==SQLITE_OK{
+            print("Base de datos abierta")
+        }else{
+            print("Error en base de datos")
+        }
+    }
+    
+    func createTable(){
+        
+        let createTableQuery="""
+        CREATE TABLE IF NOT EXISTS usuario(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT,
+        correo TEXT,
+        distrito TEXT
+        );
+        """
+        
+        var statement:OpaquePointer?
+        
+        if sqlite3_prepare_v2(
+            db,
+            createTableQuery,
+            -1,
+            &statement, nil)==SQLITE_OK{
+            if sqlite3_step(statement)==SQLITE_DONE{
+                print("Tabla creada")
+            }else{
+                print("Error al crear tabla")
+            }
+        }
+        sqlite3_finalize(statement)
+    }
+    
+        //registrar Usuario
+        func insertarUsuario(usuario:Usuario){
+            
+            let query = """
+                   INSERT INTO usuario(nombre, correo, distrito)
+                   VALUES (?, ?, ?);
+                   """
+            
+            var statement:OpaquePointer?
+            
+            if sqlite3_prepare_v2(
+                db,
+                query,
+                -1,
+                &statement,
+                nil
+            )==SQLITE_OK{
+                
+                sqlite3_bind_text(
+                    statement,
+                    1,(usuario.nombre as NSString).utf8String,
+                -1,nil)
+                
+                sqlite3_bind_text(
+                    statement,
+                    2,(usuario.correo as NSString).utf8String,
+                -1,nil)
+                
+                sqlite3_bind_text(
+                    statement,
+                    3,(usuario.distrito as NSString).utf8String,
+                -1,nil)
+                
+                if sqlite3_step(statement)==SQLITE_DONE{
+                    print("Usuario Registrado")
+                }else{
+                    print("Error de Usuario")
+                }
+            }
+            sqlite3_finalize(statement)
+        }
+        // Listar usuarios
+           func obtenerUsuarios() -> [Usuario] {
+
+               let query = "SELECT * FROM usuario;"
+
+               var statement: OpaquePointer?
+
+               var usuarios: [Usuario] = []
+
+               if sqlite3_prepare_v2(
+                   db,
+                   query,
+                   -1,
+                   &statement,
+                   nil
+               ) == SQLITE_OK {
+
+                   while sqlite3_step(statement) == SQLITE_ROW {
+
+                       let id = sqlite3_column_int(statement, 0)
+
+                       let nombre = String(
+                           cString: sqlite3_column_text(statement, 1)
+                       )
+                       let correo = String(
+                           cString: sqlite3_column_text(statement, 2)
+                       )
+                       let distrito = String(
+                           cString: sqlite3_column_text(statement, 3)
+                       )
+                       let usuario = Usuario(
+                           id: id,
+                           nombre: nombre,
+                           correo: correo,
+                           distrito: distrito
+                       )
+
+                       usuarios.append(usuario)
+                   }
+               }
+
+               sqlite3_finalize(statement)
+
+               return usuarios
+           }
+        // Eliminar usuario
+            func eliminarUsuario(id: Int32) {
+
+                let query = "DELETE FROM usuario WHERE id = ?;"
+
+                var statement: OpaquePointer?
+
+                if sqlite3_prepare_v2(
+                    db,
+                    query,
+                    -1,
+                    &statement,
+                    nil
+                ) == SQLITE_OK {
+
+                    sqlite3_bind_int(statement, 1, id)
+
+                    if sqlite3_step(statement) == SQLITE_DONE {
+                        print("Usuario eliminado")
+                    }
+                }
+
+                sqlite3_finalize(statement)
+            }
+
+            // Editar usuario
+            func actualizarUsuario(usuario: Usuario) {
+
+                let query = """
+                UPDATE usuario
+                SET nombre = ?, correo = ?, distrito = ?
+                WHERE id = ?;
+                """
+
+                var statement: OpaquePointer?
+
+                if sqlite3_prepare_v2(
+                    db,
+                    query,
+                    -1,
+                    &statement,
+                    nil
+                ) == SQLITE_OK {
+
+                    sqlite3_bind_text(statement, 1,
+                                      (usuario.nombre as NSString).utf8String,
+                                      -1,
+                                      nil)
+
+                    sqlite3_bind_text(statement, 2,
+                                      (usuario.correo as NSString).utf8String,
+                                      -1,
+                                      nil)
+
+                    sqlite3_bind_text(statement, 3,
+                                      (usuario.distrito as NSString).utf8String,
+                                      -1,
+                                      nil)
+
+                    sqlite3_bind_int(statement, 4, usuario.id)
+
+                    if sqlite3_step(statement) == SQLITE_DONE {
+                        print("Usuario actualizado")
+                    }
+                }
+
+                sqlite3_finalize(statement)
+            }
+}
