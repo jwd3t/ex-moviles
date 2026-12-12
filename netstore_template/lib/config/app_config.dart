@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 
-/// Centraliza los valores que más suelen cambiar entre exámenes.
-/// [MODIFICAR] Si en el examen te dan otra API, nombre de app o tabla, empieza aquí.
+/// Centraliza los valores y los INTERRUPTORES (feature flags) del proyecto.
+/// [MODIFICAR] Si en el examen NO piden un extra, solo ponlo en `false`.
 class AppConfig {
   // [MODIFICAR] Nombre visible en el AppBar y título de la app
   static const String appName = 'NetStore';
 
-  // [MODIFICAR] Endpoint principal del API REST
+  // [MODIFICAR] Endpoints del API REST
   static const String baseUrl = 'https://fakestoreapi.com';
   static const String productsEndpoint = '$baseUrl/products';
+  static const String loginEndpoint = '$baseUrl/auth/login';
 
-  // [MODIFICAR] Nombre del archivo SQLite y tabla local
+  // [INTERRUPTORES] Cambia true <-> false según lo que pida tu examen
+  static const bool enableLogin = false;          // true = inicia en LoginScreen
+  static const bool enableSearch = true;          // true = barra de búsqueda en Productos
+  static const bool enableCategoryFilter = true;  // true = chips de categoría en Productos
+  static const bool enableFavorites = true;       // true = pestaña y corazones de Favoritos
+
+  // [MODIFICAR] Nombres de archivo SQLite y tabla local del carrito
   static const String dbName = 'netstore.db';
-  // Sube a 2, 3... si cambias columnas en cart_database.dart después de haber corrido la app
   static const int dbVersion = 1;
   static const String cartTable = 'cart_items';
 

@@ -7,7 +7,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'config/app_config.dart';
 import 'providers/cart_provider.dart';
+import 'providers/favorites_provider.dart';
 import 'views/home_screen.dart';
+import 'views/login_screen.dart';
 
 void main() async {
   // Necesario antes de inicializar SQLite u otros plugins en `main()`
@@ -20,13 +22,17 @@ void main() async {
     databaseFactory = databaseFactoryFfi;
   }
 
-  // Cargamos el carrito guardado desde SQLite antes de renderizar
   final cartProvider = CartProvider();
+  final favoritesProvider = FavoritesProvider();
   await cartProvider.loadCart();
+  await favoritesProvider.loadFavorites();
 
   runApp(
-    ChangeNotifierProvider.value(
-      value: cartProvider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: cartProvider),
+        ChangeNotifierProvider.value(value: favoritesProvider),
+      ],
       child: const NetStoreApp(),
     ),
   );
@@ -44,7 +50,8 @@ class NetStoreApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: AppConfig.seedColor),
       ),
-      home: const HomeScreen(),
+      // Switch en AppConfig.enableLogin
+      home: AppConfig.enableLogin ? const LoginScreen() : const HomeScreen(),
     );
   }
 }

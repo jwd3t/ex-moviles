@@ -4,11 +4,10 @@ import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../providers/cart_provider.dart';
 import 'cart_screen.dart';
+import 'favorites_screen.dart';
 import 'products_screen.dart';
 
-/// Pantalla principal con 2 pestañas: Productos y Carrito.
-/// [MODIFICAR] Si el examen pide TabBar arriba en vez de NavigationBar abajo,
-/// cambia `Scaffold` por `DefaultTabController(length: 2, child: Scaffold(appBar: AppBar(bottom: TabBar(...)), body: TabBarView(...)))`.
+/// Pantalla principal con tabs dinámicos según los switches de `AppConfig`.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -19,49 +18,58 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  // [MODIFICAR] Si agregas una 3ra pestaña (ej. Favoritos o Perfil), añádela aquí y en `destinations`
-  final List<Widget> _screens = const [
-    ProductsScreen(),
-    CartScreen(),
-  ];
-
-  final List<String> _titles = const [
-    AppConfig.appName,
-    'Carrito de Compras',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final cartCount = context.watch<CartProvider>().totalItemsCount;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_currentIndex]),
+    final screens = <Widget>[
+      const ProductsScreen(),
+      if (AppConfig.enableFavorites) const FavoritesScreen(),
+      const CartScreen(),
+    ];
+
+    final titles = <String>[
+      AppConfig.appName,
+      if (AppConfig.enableFavorites) 'Favoritos',
+      'Carrito de Compras',
+    ];
+
+    final destinations = <NavigationDestination>[
+      const NavigationDestination(
+        icon: Icon(Icons.storefront_outlined),
+        selectedIcon: Icon(Icons.storefront),
+        label: 'Productos',
       ),
-      body: _screens[_currentIndex],
+      if (AppConfig.enableFavorites)
+        const NavigationDestination(
+          icon: Icon(Icons.favorite_border),
+          selectedIcon: Icon(Icons.favorite),
+          label: 'Favoritos',
+        ),
+      NavigationDestination(
+        icon: Badge(
+          isLabelVisible: cartCount > 0,
+          label: Text('$cartCount'),
+          child: const Icon(Icons.shopping_cart_outlined),
+        ),
+        selectedIcon: Badge(
+          isLabelVisible: cartCount > 0,
+          label: Text('$cartCount'),
+          child: const Icon(Icons.shopping_cart),
+        ),
+        label: 'Carrito',
+      ),
+    ];
+
+    final safeIndex = _currentIndex.clamp(0, screens.length - 1);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(titles[safeIndex])),
+      body: screens[safeIndex],
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
+        selectedIndex: safeIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront),
-            label: 'Productos',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: cartCount > 0,
-              label: Text('$cartCount'),
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: cartCount > 0,
-              label: Text('$cartCount'),
-              child: const Icon(Icons.shopping_cart),
-            ),
-            label: 'Carrito',
-          ),
-        ],
+        destinations: destinations,
       ),
     );
   }
