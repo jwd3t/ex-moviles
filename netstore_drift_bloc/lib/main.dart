@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'bloc/cart_bloc.dart';
+import 'bloc/cart_event.dart';
 import 'config/app_config.dart';
-import 'cubits/cart_cubit.dart';
 import 'views/home_screen.dart';
 
 void main() async {
@@ -10,7 +11,7 @@ void main() async {
 
   runApp(
     BlocProvider(
-      create: (_) => CartCubit()..loadCart(),
+      create: (_) => CartBloc()..add(LoadCartEvent()),
       child: const NetStoreApp(),
     ),
   );

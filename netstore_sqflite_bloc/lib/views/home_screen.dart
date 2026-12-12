@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/cart_bloc.dart';
+import '../bloc/cart_state.dart';
 import '../config/app_config.dart';
-import '../cubits/cart_cubit.dart';
-import '../models/cart_item.dart';
 import 'cart_screen.dart';
 import 'products_screen.dart';
 
@@ -29,9 +29,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CartCubit, List<CartItem>>(
-      builder: (context, items) {
-        final cartCount = context.read<CartCubit>().totalItemsCount;
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, state) {
+        final cartCount = state is CartLoaded ? state.totalItemsCount : 0;
 
         return Scaffold(
           appBar: AppBar(title: Text(_titles[_currentIndex])),

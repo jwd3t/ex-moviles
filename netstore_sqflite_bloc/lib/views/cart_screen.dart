@@ -1,31 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/cart_bloc.dart';
+import '../bloc/cart_event.dart';
+import '../bloc/cart_state.dart';
 import '../config/app_config.dart';
-import '../cubits/cart_cubit.dart';
-import '../models/cart_item.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CartCubit, List<CartItem>>(
-      builder: (context, items) {
-        if (items.isEmpty) {
-          return const Center(child: Text('Tu carrito está vacío.'));
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, state) {
+        if (state is CartLoading || state is CartInitial) {
+          return const Center(child: CircularProgressIndicator());
         }
 
-        final cubit = context.read<CartCubit>();
+        if (state is CartError) {
+          return Center(child: Text('Error: ${state.message}'));
+        }
+
+        final loaded = state as CartLoaded;
+        if (loaded.items.isEmpty) {
+          return const Center(child: Text('Tu carrito está vacío.'));
+        }
 
         return Column(
           children: [
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(12),
-                itemCount: items.length,
+                itemCount: loaded.items.length,
                 itemBuilder: (context, index) {
-                  final item = items[index];
+                  final item = loaded.items[index];
                   return Card(
                     margin: const EdgeInsets.only(bottom: 10),
                     child: Padding(
@@ -68,15 +76,17 @@ class CartScreen extends StatelessWidget {
                                     IconButton(
                                       icon: const Icon(
                                           Icons.remove_circle_outline),
-                                      onPressed: () =>
-                                          cubit.decrementItem(item),
+                                      onPressed: () => context
+                                          .read<CartBloc>()
+                                          .add(DecrementItemEvent(item)),
                                     ),
                                     Text('${item.quantity}'),
                                     IconButton(
                                       icon:
                                           const Icon(Icons.add_circle_outline),
-                                      onPressed: () =>
-                                          cubit.incrementItem(item),
+                                      onPressed: () => context
+                                          .read<CartBloc>()
+                                          .add(IncrementItemEvent(item)),
                                     ),
                                   ],
                                 ),
@@ -86,7 +96,9 @@ class CartScreen extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.delete_outline,
                                 color: Colors.red),
-                            onPressed: () => cubit.removeItem(item.productId),
+                            onPressed: () => context
+                                .read<CartBloc>()
+                                .add(RemoveItemEvent(item.productId)),
                           ),
                         ],
                       ),
@@ -110,7 +122,7 @@ class CartScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '${AppConfig.currencySymbol}${cubit.totalPrice.toStringAsFixed(2)}',
+                    '${AppConfig.currencySymbol}${loaded.totalPrice.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,

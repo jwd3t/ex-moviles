@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/cart_bloc.dart';
+import '../bloc/cart_event.dart';
 import '../config/app_config.dart';
-import '../cubits/cart_cubit.dart';
 import '../models/product.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -62,16 +63,14 @@ class ProductDetailScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () async {
-                  await context.read<CartCubit>().addProduct(product);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Producto agregado al carrito'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  }
+                onPressed: () {
+                  context.read<CartBloc>().add(AddProductEvent(product));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Producto agregado al carrito'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
                 },
                 icon: const Icon(Icons.add_shopping_cart),
                 label: const Text('Agregar al carrito'),
